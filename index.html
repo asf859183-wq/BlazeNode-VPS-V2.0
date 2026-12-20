@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlazeNodes VPS</title><link rel="stylesheet" href="ui.css"></head>
+<body><div class="land"><div class="wrap">
+ <nav class="nav"><a class="brand" href="#top"><span class="brand-mark"></span><span class="brand-name"></span></a>
+  <div class="nav-l"><a href="#plan">Free VPS</a><a href="#features">Features</a><a href="#faq">FAQ</a></div><div id="navRight" style="display:flex;gap:10px"></div></nav>
+ <section class="hero" id="top"><span class="badge"><span style="color:var(--ok)">●</span> Servers online now</span>
+  <h1>Real servers. <span class="g">Zero cost.</span> Instant.</h1><p id="tag">Fast, free virtual servers on demand.</p>
+  <button class="btn btn-p" data-start style="padding:15px 28px;font-size:15px">Get your free VPS <span data-icon="bolt"></span></button></section>
+ <section class="feat" id="features">
+  <div class="card"><span data-icon="bolt"></span><h3>Ready in about a minute</h3><p class="sub">Create a server from your dashboard and get an ID and password right away.</p></div>
+  <div class="card"><span data-icon="term"></span><h3>Browser terminal</h3><p class="sub">Open a full terminal in the browser, secured by your server ID and password.</p></div>
+  <div class="card"><span data-icon="node"></span><h3>KVM and LXC</h3><p class="sub">Full virtual machines or lightweight containers, spread across a network of nodes.</p></div>
+  <div class="card"><span data-icon="shield"></span><h3>Isolated</h3><p class="sub">Each server is separate, with its own resources and root access.</p></div></section>
+ <section class="card plan" id="plan"><span class="pill p-acc">Free plan</span><div class="price">$0<small style="font-size:14px;color:var(--mut);font-weight:500"> / forever</small></div>
+  <ul><li><span data-icon="check"></span><b id="pc">2</b>&nbsp;vCPU cores</li><li><span data-icon="check"></span><b id="pr">2 GB</b>&nbsp;RAM</li><li><span data-icon="check"></span><b id="pd">10 GB</b>&nbsp;disk</li><li><span data-icon="check"></span>Root access and web terminal</li></ul>
+  <button class="btn btn-p full" data-start>Create my server</button></section>
+ <section id="faq" style="max-width:720px;margin:0 auto 70px"><h2 class="sec" style="margin-top:0">Questions</h2>
+  <div class="qa"><button>What do I get?<span data-icon="chev"></span></button><div>A Linux server with the specs above, root access, and a web terminal protected by your server ID and password.</div></div>
+  <div class="qa"><button>How do I connect?<span data-icon="chev"></span></button><div>Open your dashboard, press Open terminal, and enter the server ID and password shown on the server card.</div></div>
+  <div class="qa"><button>KVM or LXC?<span data-icon="chev"></span></button><div>KVM is a full virtual machine. LXC is a faster, lighter container. Pick whichever the platform offers when you create a server.</div></div></section>
+ <footer class="foot"><span>© <span class="brand-name"></span></span><a href="#top">Back to top ↑</a></footer></div></div>
+<div class="mb hidden" id="authModal"><div class="modal"><button class="x" data-close>×</button><h3 id="aTitle">Create your account</h3><p id="aSub"></p>
+ <form id="authForm"><div class="field"><label>Email</label><input id="aEmail" type="email" required placeholder="you@example.com"></div>
+ <div class="field"><label>Password</label><input id="aPass" type="password" required minlength="8" placeholder="At least 8 characters"></div>
+ <div class="err hidden" id="aErr"></div><button class="btn btn-p full" id="aBtn">Create account</button></form>
+ <p style="margin:16px 0 0;text-align:center" id="aSwitch"></p></div></div>
+<script src="store.js"></script><script src="app.js"></script></body></html>

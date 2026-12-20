@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terminal</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+<style>body{overflow:hidden}.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:rgba(14,19,28,.95);border-bottom:1px solid var(--line);position:relative;z-index:2;flex-wrap:wrap}
+.tbar .l,.tbar .r{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--bad)}
+.ib{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-weight:600}.ib:hover{border-color:#34425c}
+#wrap{height:calc(100vh - 49px);padding:8px 10px;background:#05080d;position:relative;z-index:1}#term{height:100%}.xterm-viewport{background:transparent!important}
+.tab-i{font-size:12px;color:var(--mut)}</style></head><body>
+<div id="login" class="center"><form class="card auth-card" id="lf"><div class="brand" style="margin-bottom:20px"><span class="brand-mark"></span><span class="brand-name"></span></div>
+ <h3 style="font-size:22px;margin-bottom:4px">Open terminal</h3><p class="sub" style="margin-bottom:20px">Enter your server ID and password to connect.</p>
+ <div class="field"><label>Server ID</label><input id="sid" class="mono" placeholder="BN-A1B2C3" autocomplete="username" autocapitalize="characters" required></div>
+ <div class="field"><label>Password</label><input id="spw" type="password" autocomplete="current-password" required></div>
+ <div class="err hidden" id="er"></div><button class="btn btn-p full" id="lb">Connect</button></form></div>
+<div id="tw" class="hidden"><div class="tbar"><div class="l"><span class="dot" id="dot"></span><b id="ttl" style="font-size:13px"></b><span class="tab-i" id="st">connecting…</span><span class="tab-i mono" id="tm"></span></div>
+ <div class="r"><button class="ib" id="fm" title="Smaller font">A−</button><button class="ib" id="fp" title="Larger font">A+</button><button class="ib" id="cp">Copy</button><button class="ib" id="ps">Paste</button><button class="ib" id="cl">Clear</button><button class="ib" id="fs">Fullscreen</button><button class="ib" id="re" style="display:none;color:var(--acc2)">Reconnect</button><button class="ib" id="ex">Exit</button></div></div>
+ <div id="wrap"><div id="term"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script><script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-web-links@0.9.0/lib/xterm-addon-web-links.js"></script><script src="store.js"></script>
+<script>
+loadBrand("Terminal");let term,fit,ws,info,creds,t0,tick,fs=14,wantClose=false;
+const qid=new URLSearchParams(location.search).get("id");$("sid").value=(qid||localStorage.bn_last||"").toUpperCase();if($("sid").value)$("spw").focus();
+$("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("er").classList.add("hidden");
+ try{creds={id:$("sid").value.trim(),password:$("spw").value};await auth();localStorage.bn_last=creds.id.toUpperCase();$("login").classList.add("hidden");$("tw").classList.remove("hidden");boot()}
+ catch(x){$("er").textContent=x.message;$("er").classList.remove("hidden")}$("lb").disabled=false};
+async function auth(){info=await api("/terminal/auth","POST",creds)}
+function status(t,c){$("st").textContent=t;$("dot").className="dot "+(c||"")}
+function boot(){$("ttl").textContent=info.name+" · "+info.publicId+" · "+info.virt.toUpperCase();document.title=info.publicId+" — Terminal";
+ term=new Terminal({cursorBlink:true,fontFamily:'JetBrains Mono, Menlo, monospace',fontSize:fs,scrollback:8000,allowProposedApi:true,theme:{background:'#05080d',foreground:'#e6edf6',cursor:'#ffb020',selectionBackground:'#3a2a14',black:'#1b2538',red:'#f87171',green:'#34d399',yellow:'#fbbf24',blue:'#60a5fa',magenta:'#c084fc',cyan:'#22d3ee',white:'#e6edf6'}});
+ fit=new FitAddon.FitAddon();term.loadAddon(fit);if(window.WebLinksAddon)term.loadAddon(new WebLinksAddon.WebLinksAddon());term.open($("term"));fit.fit();
+ term.onData(d=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({i:d}))});term.attachCustomKeyEventHandler(e=>{if(e.ctrlKey&&e.shiftKey&&e.code==="KeyC"&&e.type==="keydown"){copySel();return false}return true});
+ addEventListener("resize",size);connect();term.focus()}
+function size(){fit.fit();if(ws&&ws.readyState===1)ws.send(JSON.stringify({r:[term.cols,term.rows]}))}
+async function connect(){term.reset();$("re").style.display="none";status("authenticating…");wantClose=false;
+ try{await auth()}catch(e){status(e.message,"bad");$("re").style.display="";return}
+ const base=info.direct?info.ws:(location.protocol==="https:"?"wss://":"ws://")+location.host+info.ws;
+ ws=new WebSocket(base+(base.includes("?")?"&":"?")+"cols="+term.cols+"&rows="+term.rows);ws.binaryType="arraybuffer";
+ ws.onopen=()=>{status("connected","ok");t0=Date.now();clearInterval(tick);tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tm").textContent=String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);size()};
+ ws.onmessage=e=>term.write(new Uint8Array(e.data));
+ ws.onclose=()=>{clearInterval(tick);status("disconnected","bad");$("re").style.display="";if(!wantClose)term.write("\r\n\x1b[90m[connection closed]\x1b[0m\r\n")};
+ ws.onerror=()=>status("connection error","bad")}
+const copySel=()=>{const s=term.getSelection();if(s)copy(s,"Copied selection")};
+$("re").onclick=connect;$("cp").onclick=copySel;$("cl").onclick=()=>term.clear();$("ps").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(ws&&ws.readyState===1)ws.send(JSON.stringify({i:t}))}catch(e){toast("Clipboard blocked by browser")}term.focus()};
+$("fm").onclick=()=>{fs=Math.max(10,fs-1);term.options.fontSize=fs;size()};$("fp").onclick=()=>{fs=Math.min(26,fs+1);term.options.fontSize=fs;size()};
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();document.addEventListener("fullscreenchange",()=>setTimeout(size,100));
+$("ex").onclick=()=>{wantClose=true;if(ws)ws.close();creds=null;location.href="terminal.html"};
+</script></body></html>

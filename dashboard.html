@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="ui.css"></head>
+<body><div class="app"><aside class="side"><a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-name"></span></a>
+ <button class="nav-i on" data-v="servers"><span data-icon="server"></span>My servers</button>
+ <button class="nav-i" data-v="terminal"><span data-icon="term"></span>Open terminal</button>
+ <button class="nav-i" data-v="account"><span data-icon="user"></span>Account</button>
+ <a class="nav-i hidden" id="adm" href="admin.html"><span data-icon="cog"></span>Admin panel</a><div class="grow"></div><div class="me" id="me"></div>
+ <button class="nav-i" id="out"><span data-icon="out"></span>Sign out</button></aside>
+ <main class="main" id="view"><div class="sk"></div></main></div>
+<div class="mb hidden" id="modal"><div class="modal" id="mbody"></div></div>
+<script src="store.js"></script><script src="dashboard.js"></script></body></html>
